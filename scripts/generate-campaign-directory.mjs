@@ -233,7 +233,7 @@ function homepageArchiveCard(sourceDir, campaignBaseRel, { headingLevel = 3 } = 
   const isBeacon = campaignBaseRel.startsWith("Beacon and Bulletin/")
   const image = isBeacon
     ? "/static/branding/beacon-and-bulletin-compact.webp"
-    : relativeUrl(sourceDir, "assets/images/campaign-archive-chest.webp")
+    : relativeUrl(sourceDir, "assets/images/lantern-and-ledger/branding/campaign-archive-chest.webp")
   return [
     '<section class="campaign-directory__section">',
     `<h${headingLevel} class="campaign-directory__section-title">Campaign Archive</h${headingLevel}>`,
