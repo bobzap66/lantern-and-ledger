@@ -185,7 +185,7 @@ function matchesDate(values: string[], wanted: unknown) {
 
 function readFrontmatter(filePath: string): Record<string, any> {
   try {
-    const source = fs.readFileSync(filePath, "utf8")
+    const source = fs.readFileSync(filePath, "utf8").replace(/^\uFEFF/, "")
     const match = source.match(/^---\s*\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)
     return match ? (YAML.parse(match[1]) ?? {}) : {}
   } catch {
