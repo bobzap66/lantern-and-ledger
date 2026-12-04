@@ -21,7 +21,8 @@ type SessionNavigationOptions = {
 const auditedFileSets = new WeakSet<object>()
 
 function isSessionNote(file: SessionFile) {
-  return String(file.frontmatter?.type ?? "").trim().toLowerCase() === "session-note"
+  const type = String(file.frontmatter?.type ?? "").trim().toLowerCase()
+  return type === "session-note" || type === "session-report"
 }
 
 function canonicalPageSlug(value: string | FullSlug) {
