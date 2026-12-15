@@ -158,7 +158,7 @@ async function main() {
         "  </summary>",
         '  <div class="calendar-campaign-chronology__body">',
         '    <div class="campaign-archive-grid">',
-        members.map((campaign) => card(campaign, campaign.timeline)).join("\n\n"),
+        members.map((campaign) => card(campaign, campaign.timeline)).join("\n"),
         "    </div>",
         "  </div>",
         "</details>",

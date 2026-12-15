@@ -151,7 +151,7 @@ function parseFrontmatter(text) {
 
 function campaignFromFile(file) {
   const rel = path.relative(CONTENT_ROOT, file).replace(/\\/g, "/")
-  const match = /^Campaigns\/([^/]+)\//.exec(rel)
+  const match = /^Lantern and Ledger\/Campaigns\/([^/]+)\//.exec(rel)
   return match?.[1] ?? null
 }
 
@@ -199,7 +199,7 @@ async function readCampaigns(files) {
   const campaigns = []
   for (const file of files) {
     const rel = path.relative(CONTENT_ROOT, file).replace(/\\/g, "/")
-    const match = /^Campaigns\/([^/]+)\/([^/]+)\.md$/i.exec(rel)
+    const match = /^Lantern and Ledger\/Campaigns\/([^/]+)\/([^/]+)\.md$/i.exec(rel)
     if (
       !match ||
       (match[1].toLowerCase() !== match[2].toLowerCase() && match[2].toLowerCase() !== "index")
@@ -207,10 +207,11 @@ async function readCampaigns(files) {
       continue
     const text = await fs.readFile(file, "utf8")
     const fm = parseFrontmatter(text)
-    if (fm.type !== "campaign" || fm.calendar !== CALENDAR_NAME) continue
+    if (fm.type !== "campaign" || fm.calendar !== CALENDAR_NAME || fm.draft === true || fm.publish === false) continue
     const currentDate = parseDate(fm.current_date)
     campaigns.push({
       id: match[1],
+      ...(fm.campaign_id ? { spoilerKey: String(fm.campaign_id) } : {}),
       name: fm.title || match[1],
       currentDate,
       source: sourceSlug(file),
@@ -364,6 +365,8 @@ for (const file of files) {
   const text = await fs.readFile(file, "utf8")
   const fm = parseFrontmatter(text)
   const campaign = campaignFromFile(file)
+  if (fm.draft === true || fm.publish === false) continue
+  if (path.relative(CONTENT_ROOT, file).split(path.sep)[0] === "Beacon and Bulletin") continue
   const source = sourceSlug(file)
 
   const spanRe = /<span\b[^>]*data-calendar\s*=\s*(["'])Calendar of Golarion\1[^>]*><\/span>/gi
@@ -392,7 +395,7 @@ for (const file of files) {
     inlineCampaignRanges.add(`${campaign}|${rangeIdentity(start, end ?? start)}`)
   }
 
-  if (!campaign) continue
+  if (!campaign || fm.type === "campaign" || fm.type === "timeline") continue
 
   const rangeStart = parseDate(fm.event_start) || parseDate(fm.campaign_date_start)
   const rangeEnd = parseDate(fm.event_end) || parseDate(fm.campaign_date_end)

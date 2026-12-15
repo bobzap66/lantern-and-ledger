@@ -5,7 +5,7 @@ import { simplifySlug, slugifyFilePath } from "@quartz-community/utils"
 const CONTENT_ROOT = path.resolve(process.argv[2] ?? "content")
 const STATIC_OUTPUT = path.resolve("quartz/static/golarion-events.json")
 const PUBLIC_OUTPUT = path.resolve("public/static/golarion-events.json")
-const CAMPAIGNS_ROOT = path.join(CONTENT_ROOT, "Campaigns")
+const CAMPAIGNS_ROOT = path.join(CONTENT_ROOT, "Lantern and Ledger", "Campaigns")
 const MONTHS = [
   "Abadius",
   "Calistril",
@@ -168,7 +168,7 @@ function linkedSource(metadataFile, links) {
 
 function defaultCampaignSource(metadataFile, campaign) {
   const campaignDir = path.dirname(metadataFile)
-  return sourceSlug(path.join(campaignDir, `${campaign}.md`))
+  return sourceSlug(path.join(campaignDir, "index.md"))
 }
 
 function toTimelineEvent(fields, metadataFile, campaign, campaignSource) {

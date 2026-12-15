@@ -71,8 +71,9 @@
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-+|-+$/g, "")
 
+  const campaignSpoilerKeys = new Map()
   const campaignAccessEnabled = (campaign) => {
-    const key = normalizeCampaignKey(campaign)
+    const key = normalizeCampaignKey(campaignSpoilerKeys.get(campaign) || campaign)
     if (!key || typeof localStorage === "undefined") return false
     try {
       return localStorage.getItem(`isr-campaign-spoilers:${key}`) === "true"
@@ -107,7 +108,11 @@
   const loadCalendarData = async () => {
     const response = await fetch(`${siteBase()}/static/golarion-events.json`, { cache: "no-cache" })
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
-    return response.json()
+    const data = await response.json()
+    for (const campaign of data.campaigns ?? []) {
+      if (campaign.spoilerKey) campaignSpoilerKeys.set(campaign.id, campaign.spoilerKey)
+    }
+    return data
   }
 
   const installCalendar = async () => {

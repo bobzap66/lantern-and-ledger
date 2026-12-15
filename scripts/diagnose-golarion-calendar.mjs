@@ -35,7 +35,7 @@ function relative(file) {
 }
 
 function campaignFromFile(file) {
-  const match = /^Campaigns\/([^/]+)\//.exec(relative(file))
+  const match = /^Lantern and Ledger\/Campaigns\/([^/]+)\//.exec(relative(file))
   return match?.[1] ?? null
 }
 

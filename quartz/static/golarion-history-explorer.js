@@ -57,8 +57,9 @@
 
   const isMajorRecord = (event) => event.kind === "historical" || isMilestone(event)
 
+  const campaignSpoilerKeys = new Map()
   const campaignAccessEnabled = (campaign) => {
-    const key = normalizeCampaignKey(campaign)
+    const key = normalizeCampaignKey(campaignSpoilerKeys.get(campaign) || campaign)
     if (!key || typeof localStorage === "undefined") return false
     try {
       return localStorage.getItem(`isr-campaign-spoilers:${key}`) === "true"
@@ -193,6 +194,9 @@
       })
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
       const data = await response.json()
+      for (const campaign of data.campaigns ?? []) {
+        if (campaign.spoilerKey) campaignSpoilerKeys.set(campaign.id, campaign.spoilerKey)
+      }
       const records = prepareRecords(data.events)
       const params = new URLSearchParams(location.search)
       const state = {
