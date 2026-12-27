@@ -643,8 +643,34 @@ export const ArticleAuthorCards: QuartzTransformerPlugin = () => {
             ? tree.children.findIndex((node: any) => node?.type === "heading")
             : -1
           const firstBreak = tree.children.findIndex((node: any) => node?.type === "thematicBreak")
+          // Multi-contributor newspaper issues have no primary author card.
+          // Place their strip before the first story heading, after the masthead.
+          const masthead = contributorStrip && !authorCard
+            ? tree.children.findIndex((node: any) =>
+                node?.type === "heading" &&
+                /^the lantern and ledger$/i.test(plainText(node).trim()))
+            : -1
+          const firstStory = masthead >= 0
+            ? tree.children.findIndex((node: any, index: number) =>
+                index > masthead && node?.type === "heading")
+            : -1
+          const contributorByline = contributorStrip && !authorCard
+            ? tree.children.findIndex((node: any) =>
+                node?.type === "paragraph" && /^by\b/i.test(plainText(node).trim()))
+            : -1
+          const contributorHeading = contributorStrip && !authorCard
+            ? tree.children.findIndex((node: any) => node?.type === "heading")
+            : -1
           const insertAt =
-            byline >= 0
+            firstStory >= 0
+              ? firstStory
+              : masthead >= 0
+                ? masthead + 1
+                : contributorByline >= 0
+                  ? contributorByline + 1
+                  : contributorHeading >= 0
+                    ? contributorHeading + 1
+                    : byline >= 0
               ? byline + 1
               : heading >= 0
                 ? heading + 1
